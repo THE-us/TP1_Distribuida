@@ -391,6 +391,9 @@ class No:
 
         self.servidor.start()
 
+    def algumMaiorVivo(self):
+        return any(self.chamar(i, "Heartbeat", pb.Ping(cabecalho=self.novoCabecalho())) is not None for i in self.eleicao.maiores)
+
     def loopHeartbeat(self):
         falhas = 0
         while not self.parar.wait(INTERVALO_HEARTBEAT):
@@ -403,6 +406,9 @@ class No:
                 continue
             if lider == self.idNo:
                 falhas = 0
+                if self.algumMaiorVivo():
+                    self.log("sou lider, mas ha no de id maior ativo -> refazendo ELEICAO")
+                    self.eleicao.iniciarEleicao()
                 continue
 
             pong = self.chamar(lider, "Heartbeat", pb.Ping(cabecalho=self.novoCabecalho()))
